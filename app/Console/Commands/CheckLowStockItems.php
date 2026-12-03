@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\DatabaseRestoreService;
 use App\Services\LowStockAlertService;
 use Illuminate\Console\Command;
 
@@ -13,7 +14,7 @@ class CheckLowStockItems extends Command
 
     public function handle(LowStockAlertService $lowStockAlertService): int
     {
-        if (\App\Services\DatabaseRestoreService::isLocked()) {
+        if (DatabaseRestoreService::isLocked()) {
             $this->warn('Skipped: a database restore is in progress.');
 
             return self::SUCCESS;

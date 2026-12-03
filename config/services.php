@@ -36,9 +36,9 @@ return [
     ],
 
     'turnstile' => [
-        'site_key'   => env('TURNSTILE_SITE_KEY'),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
-        'enabled'    => filter_var(
+        'enabled' => filter_var(
             env('TURNSTILE_ENABLED', env('APP_ENV', 'production') !== 'local'),
             FILTER_VALIDATE_BOOL
         ),

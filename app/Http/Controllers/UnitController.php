@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Unit;
 use App\Services\ActivityLogService;
 use Illuminate\Http\JsonResponse;

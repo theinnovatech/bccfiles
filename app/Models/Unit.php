@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Unit extends Model
 {
     use SoftDeletes;
+
     protected $fillable = ['name', 'abbreviation'];
 
     public function items(): HasMany

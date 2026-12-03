@@ -12,6 +12,7 @@ class DeliveryInspection extends Model
     use SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';
+
     public const STATUS_POSTED = 'posted';
 
     protected $fillable = [

@@ -13,6 +13,8 @@ use App\Models\Equipment;
 use App\Models\EquipmentCase;
 use App\Models\EquipmentCategory;
 use App\Models\EquipmentSerialNumber;
+use App\Models\Issuance;
+use App\Models\IssuanceDetail;
 use App\Models\Item;
 use App\Models\ItemReturn;
 use App\Models\ObimsNotification;
@@ -89,7 +91,7 @@ function fbIssue(int $equipmentId, array $serials, ?string $propertyNumber, stri
 function fbReturn(int $equipmentId, string $serial, string $nextStatus, string $date, array $extra = [])
 {
     $unit = fbUnit($equipmentId, $serial);
-    $detail = \App\Models\IssuanceDetail::with('issuance')->findOrFail($unit->issuance_detail_id);
+    $detail = IssuanceDetail::with('issuance')->findOrFail($unit->issuance_detail_id);
 
     return test()->actingAs(test()->admin)->postJson('/returns', array_merge([
         'issuance_detail_id' => $detail->id,
@@ -183,7 +185,7 @@ test('scenario 2: re-issuing a repaired unit keeps its number and links the hist
     $second = fbIssue($id, ['SN-1'], null, '2026-10-01', test()->other->id)->assertCreated();
     expect($second->json('details.0.property_number'))->toBe('U-0001');
 
-    $details = \App\Models\IssuanceDetail::where('equipment_id', $id)->orderBy('id')->get();
+    $details = IssuanceDetail::where('equipment_id', $id)->orderBy('id')->get();
     expect($details)->toHaveCount(2)
         ->and($details->pluck('property_number')->unique()->values()->all())->toBe(['U-0001'])
         ->and(ItemReturn::where('equipment_id', $id)->count())->toBe(1)
@@ -200,7 +202,7 @@ test('normal returns require the actual date, cannot be processed twice, and are
     $first = fbReturn($id, 'SN-1', 'available', '2026-09-15', ['idempotency_key' => 'ret-1'])->assertCreated();
     // Retried submission with the same key returns the original return.
     $this->actingAs($this->admin)->postJson('/returns', [
-        'issuance_detail_id' => \App\Models\IssuanceDetail::where('equipment_id', $id)->value('id'),
+        'issuance_detail_id' => IssuanceDetail::where('equipment_id', $id)->value('id'),
         'equipment_id' => $id, 'department_id' => $this->department->id, 'borrower_employee_id' => $this->employee->id,
         'quantity' => 1, 'serial_number_ids' => [fbUnit($id, 'SN-1')->id], 'next_status' => 'available',
         'date_returned' => '2026-09-15', 'idempotency_key' => 'ret-1',
@@ -210,7 +212,7 @@ test('normal returns require the actual date, cannot be processed twice, and are
 
     // A second return of the same (already returned) line is refused.
     $this->actingAs($this->admin)->postJson('/returns', [
-        'issuance_detail_id' => \App\Models\IssuanceDetail::where('equipment_id', $id)->value('id'),
+        'issuance_detail_id' => IssuanceDetail::where('equipment_id', $id)->value('id'),
         'equipment_id' => $id, 'department_id' => $this->department->id, 'borrower_employee_id' => $this->employee->id,
         'quantity' => 1, 'serial_number_ids' => [fbUnit($id, 'SN-1')->id], 'next_status' => 'available',
         'date_returned' => '2026-09-16',
@@ -303,7 +305,7 @@ test('scenario 5: the server resolves dependent numbers from the selected unit a
     // Recipient details are resolved on the server; the designation is kept on the issuance.
     $issuance = fbIssue($id, ['SN-3'], 'U-0003', '2026-10-06', test()->other->id)->assertCreated();
     expect($issuance->json('received_by_name'))->toBe('Ben Reyes')
-        ->and(\App\Models\Issuance::find($issuance->json('id'))->recipient_designation)->toBe('Technician');
+        ->and(Issuance::find($issuance->json('id'))->recipient_designation)->toBe('Technician');
 });
 
 // ------------------------------------------------------------------ Scenario 6

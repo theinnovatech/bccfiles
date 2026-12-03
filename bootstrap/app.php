@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\BlockWritesDuringRestore;
+use App\Http\Middleware\EnsureStaffOrPageAccess;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\RedirectToAdminSetup;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,18 +20,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/');
         // Revision 12: reject writes while a database restore is running.
         $middleware->web(append: [
-            \App\Http\Middleware\BlockWritesDuringRestore::class,
+            BlockWritesDuringRestore::class,
             // First-time setup: no administrator account yet -> /setup.
-            \App\Http\Middleware\RedirectToAdminSetup::class,
+            RedirectToAdminSetup::class,
         ]);
         // Check for first-time setup before the sign-in check, so every page goes to /setup.
         $middleware->prependToPriorityList(
-            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
-            prepend: \App\Http\Middleware\RedirectToAdminSetup::class,
+            before: AuthenticatesRequests::class,
+            prepend: RedirectToAdminSetup::class,
         );
         $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
-            'staff_or_page' => \App\Http\Middleware\EnsureStaffOrPageAccess::class,
+            'role' => EnsureUserHasRole::class,
+            'staff_or_page' => EnsureStaffOrPageAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

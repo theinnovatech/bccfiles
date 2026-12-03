@@ -51,7 +51,7 @@ class VerifyBackupRestore extends Command
 
         $database = 'obims_restore_verify_'.now()->format('YmdHis');
         DB::connection($source)->statement("CREATE DATABASE `{$database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        config(["database.connections.".self::CONNECTION => array_merge($base, ['database' => $database])]);
+        config(['database.connections.'.self::CONNECTION => array_merge($base, ['database' => $database])]);
         DB::purge(self::CONNECTION);
         $this->info("Disposable database: {$database}");
 
@@ -159,7 +159,7 @@ class VerifyBackupRestore extends Command
         file_put_contents(DatabaseRestoreService::lockPath(), json_encode(['state' => 'running', 'started_at' => now()->toIso8601String()]));
 
         try {
-            $middleware = new BlockWritesDuringRestore();
+            $middleware = new BlockWritesDuringRestore;
             $blocked = $middleware->handle(Request::create('/issuances', 'POST'), fn () => response('passed'))->getStatusCode();
             $received = $middleware->handle(Request::create('/stock/receive', 'POST'), fn () => response('passed'))->getStatusCode();
             $read = $middleware->handle(Request::create('/items/list', 'GET'), fn () => response('passed'))->getStatusCode();

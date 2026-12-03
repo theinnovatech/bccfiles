@@ -15,10 +15,15 @@ use App\Models\EquipmentSerialNumber;
 class EquipmentStatus
 {
     public const AVAILABLE = 'available';
+
     public const ISSUED = 'issued';
+
     public const FOR_REPAIR = 'for_repair';
+
     public const FOR_DISPOSAL = 'for_disposal';
+
     public const DISPOSED = 'disposed';
+
     public const RETURNED_TO_SERVICE = 'returned_to_service';
 
     /** Dashboard buckets (in display order). */
@@ -38,13 +43,17 @@ class EquipmentStatus
     ];
 
     public const CONDITION_SERVICEABLE = 'serviceable';
+
     public const CONDITION_UNSERVICEABLE = 'unserviceable';
 
     public const CUSTODY_SUPPLY_OFFICE = 'supply_office';
+
     public const CUSTODY_SUPPLIER = 'supplier';
+
     public const CUSTODY_EMPLOYEE = 'employee';
 
     public const WARRANTY_PENDING = 'pending_review';
+
     public const WARRANTY_DECIDED = 'decided';
 
     public const WARRANTY_OUTCOMES = [

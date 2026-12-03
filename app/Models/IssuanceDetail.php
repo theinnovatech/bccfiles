@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class IssuanceDetail extends Model
 {
     use SoftDeletes;
+
     protected $fillable = [
         'issuance_id',
         'item_id',

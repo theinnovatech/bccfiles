@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Models\ObimsNotification;
 use App\Models\User;
 use App\Support\StockStatus;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 class LowStockAlertService
 {
     private const LEVEL_LOW = 'low';
+
     private const LEVEL_OUT = 'out';
 
     public function __construct(
@@ -80,7 +82,7 @@ class LowStockAlertService
                 StockStatus::LOW => self::LEVEL_LOW,
                 default => null,
             }
-            : null;
+        : null;
 
         $stored = $item->stock_alert_level;
 
@@ -186,7 +188,7 @@ class LowStockAlertService
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, User>
+     * @return Collection<int, User>
      */
     private function staffRecipients()
     {

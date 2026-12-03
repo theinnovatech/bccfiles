@@ -13,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OfficeFormDocument extends Model
 {
     public const RIV = 'riv';
+
     public const ICS = 'ics';
+
     public const IIRUP = 'iirup';
 
     protected $fillable = [

@@ -12,10 +12,15 @@ class EquipmentSerialNumber extends Model
     use SoftDeletes;
 
     public const STATUS_IN_STOCK = 'in_stock';
+
     public const STATUS_ISSUED = 'issued';
+
     public const STATUS_UNAVAILABLE = 'unavailable';
+
     public const STATUS_FOR_REPAIR = 'for_repair';
+
     public const STATUS_FOR_DISPOSAL = 'for_disposal';
+
     public const STATUS_DISPOSED = 'disposed';
 
     protected $fillable = [

@@ -38,6 +38,7 @@ class DocumentNumberService
     ];
 
     public const MODES = ['manual', 'auto'];
+
     public const RESET_RULES = ['never', 'yearly', 'monthly'];
 
     /**
@@ -214,12 +215,7 @@ class DocumentNumberService
                 // caller's transaction ends, so a simultaneous request waits here and then gets the
                 // next value. (LAST_INSERT_ID() is not used: on a new row it returns the table's
                 // auto-increment id instead of the counter.)
-                DB::statement(
-                    'INSERT INTO document_number_sequences (document_type, period_key, last_value, created_at, updated_at) '
-                    .'VALUES (?, ?, 1, NOW(), NOW()) '
-                    .'ON DUPLICATE KEY UPDATE last_value = last_value + 1, updated_at = NOW()',
-                    [$type, $period]
-                );
+                $this->incrementSequence($type, $period);
                 $sequence = (int) DB::table('document_number_sequences')
                     ->where('document_type', $type)
                     ->where('period_key', $period)
@@ -234,6 +230,33 @@ class DocumentNumberService
 
             throw new RuntimeException("Unable to generate a free {$settings['label']}. Check the numbering format.");
         });
+    }
+
+    /**
+     * Atomically create the counter row at 1, or add 1 to it. MySQL/MariaDB (production) use
+     * ON DUPLICATE KEY UPDATE; SQLite (the test database) and PostgreSQL use the equivalent
+     * ON CONFLICT clause on the same unique (document_type, period_key) key.
+     */
+    private function incrementSequence(string $type, string $period): void
+    {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement(
+                'INSERT INTO document_number_sequences (document_type, period_key, last_value, created_at, updated_at) '
+                .'VALUES (?, ?, 1, NOW(), NOW()) '
+                .'ON DUPLICATE KEY UPDATE last_value = last_value + 1, updated_at = NOW()',
+                [$type, $period]
+            );
+
+            return;
+        }
+
+        $now = now()->toDateTimeString();
+        DB::statement(
+            'INSERT INTO document_number_sequences (document_type, period_key, last_value, created_at, updated_at) '
+            .'VALUES (?, ?, 1, ?, ?) '
+            .'ON CONFLICT (document_type, period_key) DO UPDATE SET last_value = last_value + 1, updated_at = ?',
+            [$type, $period, $now, $now, $now]
+        );
     }
 
     public function format(string $format, int $padding, Carbon $date, int $sequence): string

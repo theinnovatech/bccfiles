@@ -25,7 +25,7 @@ class ReportExportService
         $columns = $this->columns($type, $context);
         $flatRows = $this->flatten($type, $rows);
 
-        $xlsx = new XlsxWriter();
+        $xlsx = new XlsxWriter;
         $sheet = $xlsx->addSheet($title);
         $count = count($columns);
 

@@ -26,7 +26,9 @@ use Illuminate\Support\Once;
 class StockStatus
 {
     public const OUT = 'out_of_stock';
+
     public const LOW = 'low_stock';
+
     public const IN = 'in_stock';
 
     public const LABELS = [
@@ -109,7 +111,7 @@ class StockStatus
         return "(({$table}.reference_stock IS NOT NULL AND {$table}.reference_stock > 0 "
             ."AND {$table}.current_stock * 100 <= {$table}.reference_stock * {$percent}) "
             ."OR (({$table}.reference_stock IS NULL OR {$table}.reference_stock = 0) "
-            ."AND {$table}.current_stock <= GREATEST({$table}.minimum_stock, 1)))";
+            ."AND {$table}.current_stock <= CASE WHEN {$table}.minimum_stock > 1 THEN {$table}.minimum_stock ELSE 1 END))";
     }
 
     /**

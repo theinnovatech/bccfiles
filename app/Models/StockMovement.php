@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class StockMovement extends Model
 {
     use SoftDeletes;
+
     protected $fillable = [
         'item_id',
         'transaction_type',

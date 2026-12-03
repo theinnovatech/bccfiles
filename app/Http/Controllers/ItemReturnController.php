@@ -3,20 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ReturnCondition;
-use App\Http\Controllers\Controller;
 use App\Models\Equipment;
+use App\Models\EquipmentCase;
 use App\Models\EquipmentSerialNumber;
 use App\Models\IssuanceDetail;
 use App\Models\ItemReturn;
 use App\Services\ActivityLogService;
 use App\Services\EquipmentCaseService;
 use App\Services\EquipmentStockService;
-use App\Models\EquipmentCase;
 use App\Support\EquipmentStatus;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -260,7 +260,7 @@ class ItemReturnController extends Controller
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, EquipmentSerialNumber>
+     * @return Collection<int, EquipmentSerialNumber>
      */
     private function settleReturnedSerials(
         ?IssuanceDetail $detail,

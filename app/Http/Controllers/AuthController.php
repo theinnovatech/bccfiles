@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\PagePermissionService;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +32,7 @@ class AuthController extends Controller
             $turnstileResponse = Http::timeout(10)->asForm()->post(
                 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
                 [
-                    'secret'   => config('services.turnstile.secret_key'),
+                    'secret' => config('services.turnstile.secret_key'),
                     'response' => $request->input('cf_turnstile_response'),
                     'remoteip' => $request->ip(),
                 ],

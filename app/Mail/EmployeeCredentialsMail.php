@@ -32,11 +32,11 @@ class EmployeeCredentialsMail extends Mailable
         return new Content(
             view: 'emails.employee-credentials',
             with: [
-                'employeeName'  => $this->employeeName,
-                'loginEmail'    => $this->loginEmail,
+                'employeeName' => $this->employeeName,
+                'loginEmail' => $this->loginEmail,
                 'plainPassword' => $this->plainPassword,
-                'appName'       => $this->appName,
-                'appUrl'        => $this->appUrl,
+                'appName' => $this->appName,
+                'appUrl' => $this->appUrl,
             ],
         );
     }

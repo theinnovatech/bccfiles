@@ -20,8 +20,8 @@ class PredictiveInventoryController extends Controller
 
         return response()->json([
             'window_days' => $windowDays,
-            'summary'     => $this->summarize($data),
-            'data'        => $data,
+            'summary' => $this->summarize($data),
+            'data' => $data,
         ]);
     }
 
@@ -36,23 +36,23 @@ class PredictiveInventoryController extends Controller
     private function summarize(array $predictions): array
     {
         $counts = [
-            'total'        => count($predictions),
-            'critical'     => 0,
-            'warning'      => 0,
+            'total' => count($predictions),
+            'critical' => 0,
+            'warning' => 0,
             'out_of_stock' => 0,
-            'stable'       => 0,
-            'no_data'      => 0,
-            'healthy'      => 0,
+            'stable' => 0,
+            'no_data' => 0,
+            'healthy' => 0,
         ];
 
         foreach ($predictions as $row) {
             match ($row['status']) {
-                'critical'     => $counts['critical']++,
-                'warning'      => $counts['warning']++,
+                'critical' => $counts['critical']++,
+                'warning' => $counts['warning']++,
                 'out_of_stock' => $counts['out_of_stock']++,
-                'stable'       => $counts['stable']++,
-                'no_data'      => $counts['no_data']++,
-                default        => $counts['healthy']++,
+                'stable' => $counts['stable']++,
+                'no_data' => $counts['no_data']++,
+                default => $counts['healthy']++,
             };
         }
 

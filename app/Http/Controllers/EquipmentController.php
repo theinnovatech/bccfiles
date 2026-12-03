@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Equipment;
 use App\Models\EquipmentCase;
 use App\Models\EquipmentSerialNumber;
@@ -10,15 +9,15 @@ use App\Models\IssuanceDetail;
 use App\Models\ItemReturn;
 use App\Services\ActivityLogService;
 use App\Services\DocumentNumberService;
-use App\Support\NumberScopes;
-use Illuminate\Validation\ValidationException;
 use App\Support\EquipmentStatus;
+use App\Support\NumberScopes;
 use App\Support\PropertyClass;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class EquipmentController extends Controller
@@ -40,14 +39,14 @@ class EquipmentController extends Controller
 
     public function findByBarcode(string $barcode): JsonResponse
     {
-        $equipment =             Equipment::query()
-                ->with(['category', 'sourceReturn', 'serialNumbers'])
-                ->where(function ($query) use ($barcode) {
-                    $query->where('barcode', $barcode)
-                        ->orWhere('property_number', $barcode)
-                        ->orWhere('inventory_number', $barcode);
-                })
-                ->first();
+        $equipment = Equipment::query()
+            ->with(['category', 'sourceReturn', 'serialNumbers'])
+            ->where(function ($query) use ($barcode) {
+                $query->where('barcode', $barcode)
+                    ->orWhere('property_number', $barcode)
+                    ->orWhere('inventory_number', $barcode);
+            })
+            ->first();
 
         return response()->json(['equipment' => $equipment]);
     }
@@ -512,7 +511,7 @@ class EquipmentController extends Controller
             $request->user(),
             'Updated',
             'Equipments',
-            "Updated equipment {$equipment->name} (".($equipment->inventory_number ?: $equipment->property_number).")"
+            "Updated equipment {$equipment->name} (".($equipment->inventory_number ?: $equipment->property_number).')'
         );
 
         return response()->json($equipment->load(['category', 'serialNumbers']));

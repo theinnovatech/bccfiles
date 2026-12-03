@@ -10,6 +10,7 @@ use App\Models\Item;
 use App\Models\ItemReturn;
 use App\Models\StockMovement;
 use App\Support\StockStatus;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -134,11 +135,11 @@ class ReportService
         if ($includeRegistration) {
             $withinRange = true;
 
-            if ($from && $registrationDate->lt(\Illuminate\Support\Carbon::parse($from)->startOfDay())) {
+            if ($from && $registrationDate->lt(Carbon::parse($from)->startOfDay())) {
                 $withinRange = false;
             }
 
-            if ($to && $registrationDate->gt(\Illuminate\Support\Carbon::parse($to)->endOfDay())) {
+            if ($to && $registrationDate->gt(Carbon::parse($to)->endOfDay())) {
                 $withinRange = false;
             }
 

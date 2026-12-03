@@ -10,6 +10,7 @@ namespace App\Support;
 final class PropertyClass
 {
     public const SEMI_EXPENDABLE = 'semi_expendable';
+
     public const PPE = 'ppe';
 
     public const LABELS = [

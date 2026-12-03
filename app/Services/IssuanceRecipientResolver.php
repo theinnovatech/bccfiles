@@ -23,6 +23,7 @@ use Illuminate\Validation\ValidationException;
 class IssuanceRecipientResolver
 {
     public const SOURCE_DIRECTORY = 'directory';
+
     public const SOURCE_SELF = 'self';
 
     public const SOURCES = [self::SOURCE_DIRECTORY, self::SOURCE_SELF];

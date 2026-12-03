@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Setting extends Model
 {
     use SoftDeletes;
+
     protected $fillable = ['key', 'value', 'group'];
 
     public static function getValue(string $key, ?string $default = null): ?string

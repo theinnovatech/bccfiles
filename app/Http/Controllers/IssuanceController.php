@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\IssuanceType;
 use App\Enums\ItemStatus;
 use App\Enums\TransactionType;
-use App\Http\Controllers\Controller;
 use App\Models\Equipment;
 use App\Models\EquipmentSerialNumber;
 use App\Models\Issuance;
@@ -13,15 +12,16 @@ use App\Models\IssuanceDetail;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Services\ActivityLogService;
+use App\Services\DocumentNumberService;
 use App\Services\InventoryService;
 use App\Services\IssuanceRecipientResolver;
-use App\Services\DocumentNumberService;
 use App\Support\EquipmentStatus;
 use App\Support\ReferenceNumberGenerator;
 use Carbon\Carbon;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -401,7 +401,7 @@ class IssuanceController extends Controller
      * The serialised units selected for an equipment line (validated, locked). Empty for legacy
      * records without serial numbers.
      *
-     * @return \Illuminate\Support\Collection<int, EquipmentSerialNumber>
+     * @return Collection<int, EquipmentSerialNumber>
      */
     private function selectIssuedUnits(Equipment $equipment, array $line)
     {

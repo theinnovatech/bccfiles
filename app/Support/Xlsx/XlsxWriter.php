@@ -2,8 +2,8 @@
 
 namespace App\Support\Xlsx;
 
-use DateTimeInterface;
 use Carbon\Carbon;
+use DateTimeInterface;
 
 /**
  * Small dependency-free .xlsx writer (Revision 10).
@@ -24,37 +24,66 @@ use Carbon\Carbon;
 class XlsxWriter
 {
     public const STYLE_DEFAULT = 0;
+
     public const STYLE_HEADER = 1;
+
     public const STYLE_DATE = 2;
+
     public const STYLE_DATETIME = 3;
+
     public const STYLE_TITLE = 4;
+
     public const STYLE_WRAP = 5;
+
     public const STYLE_NOTICE = 6;
+
     public const STYLE_NUMBER = 7;
+
     public const STYLE_BOLD = 8;
 
     // Paper-form styles (office forms): thin ruled cells, 9 pt text.
     public const FORM_CELL = 9;
+
     public const FORM_CELL_CENTER = 10;
+
     public const FORM_MONEY = 11;
+
     public const FORM_QTY = 12;
+
     public const FORM_DATE = 13;
+
     public const FORM_HEAD = 14;
+
     public const FORM_TITLE = 15;
+
     public const FORM_CENTER = 16;
+
     public const FORM_CENTER_BOLD = 17;
+
     public const FORM_META = 18;
+
     public const FORM_LABEL = 19;
+
     public const FORM_TEXT = 20;
+
     public const FORM_MONEY_BOLD = 21;
+
     public const FORM_UNDERLINE = 22;
+
     public const FORM_CELL_BOLD = 23;
+
     public const FORM_UNDERLINE_LEFT = 24;
+
     public const FORM_UNDERLINE_BOLD = 25;
+
     public const FORM_CAPTION = 26;
+
     public const FORM_CENTER_WRAP = 27;
+
     public const FORM_TITLE_SMALL = 28;
+
     public const FORM_SIGN_NAME = 29;
+
     public const FORM_SIGN_DESIG = 30;
 
     /** @var list<array{name: string, rows: list<array{cells: array, style: ?int}>, widths: array<int, float>, merges: list<string>, freeze: ?int, heights: array<int, float>, landscape: bool}> */
@@ -173,7 +202,7 @@ class XlsxWriter
             $this->addSheet('Sheet1');
         }
 
-        $zip = new ZipBuilder();
+        $zip = new ZipBuilder;
         $zip->add('[Content_Types].xml', $this->contentTypes());
         $zip->add('_rels/.rels', $this->rootRels());
         $zip->add('docProps/app.xml', $this->appProps());

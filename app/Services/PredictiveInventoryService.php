@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\IssuanceDetail;
 use App\Models\Item;
 use App\Models\ItemReturn;
-use App\Models\IssuanceDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -40,22 +40,22 @@ class PredictiveInventoryService
 
         return array_merge($prediction, [
             'item' => [
-                'id'            => $item->id,
-                'barcode'       => $item->barcode,
-                'item_name'     => $item->item_name,
+                'id' => $item->id,
+                'barcode' => $item->barcode,
+                'item_name' => $item->item_name,
                 'current_stock' => $item->current_stock,
                 'minimum_stock' => $item->minimum_stock,
-                'category'      => $item->category?->name,
-                'unit'          => $item->unit?->abbreviation,
+                'category' => $item->category?->name,
+                'unit' => $item->unit?->abbreviation,
             ],
             'analysis_window_days' => $windowDays,
-            'total_issued'         => $consumption['total_issued'],
-            'total_returned'       => $consumption['total_returned'],
-            'net_consumption'      => $consumption['net_consumption'],
-            'issuance_events'      => $consumption['issuance_events'],
-            'days_with_activity'   => $consumption['days_with_activity'],
-            'top_requesters'       => $requesters->take(5)->values()->all(),
-            'all_requesters'       => $requesters->values()->all(),
+            'total_issued' => $consumption['total_issued'],
+            'total_returned' => $consumption['total_returned'],
+            'net_consumption' => $consumption['net_consumption'],
+            'issuance_events' => $consumption['issuance_events'],
+            'days_with_activity' => $consumption['days_with_activity'],
+            'top_requesters' => $requesters->take(5)->values()->all(),
+            'all_requesters' => $requesters->values()->all(),
         ]);
     }
 
@@ -91,10 +91,10 @@ class PredictiveInventoryService
         }
 
         return [
-            'total_issued'       => $totalIssued,
-            'total_returned'     => $totalReturned,
-            'net_consumption'    => $netConsumption,
-            'issuance_events'    => $issuanceEvents,
+            'total_issued' => $totalIssued,
+            'total_returned' => $totalReturned,
+            'net_consumption' => $netConsumption,
+            'issuance_events' => $issuanceEvents,
             'days_with_activity' => $daysWithActivity,
         ];
     }
@@ -122,11 +122,11 @@ class PredictiveInventoryService
                 $quantity = (int) $row->quantity_issued;
 
                 return [
-                    'id'               => null,
-                    'name'             => $row->name,
-                    'quantity_issued'  => $quantity,
-                    'request_count'    => (int) $row->request_count,
-                    'share_percent'    => round(($quantity / $netConsumption) * 100, 1),
+                    'id' => null,
+                    'name' => $row->name,
+                    'quantity_issued' => $quantity,
+                    'request_count' => (int) $row->request_count,
+                    'share_percent' => round(($quantity / $netConsumption) * 100, 1),
                 ];
             });
     }
@@ -135,40 +135,40 @@ class PredictiveInventoryService
     {
         if ($item->current_stock === 0) {
             return [
-                'status'                 => 'out_of_stock',
-                'status_label'           => 'Out of stock',
+                'status' => 'out_of_stock',
+                'status_label' => 'Out of stock',
                 'daily_consumption_rate' => null,
-                'weekly_consumption_rate'=> null,
-                'estimated_days_left'    => 0,
-                'projected_stockout_date'=> now()->toDateString(),
-                'confidence'             => 'high',
-                'message'                => 'This item has no stock left.',
+                'weekly_consumption_rate' => null,
+                'estimated_days_left' => 0,
+                'projected_stockout_date' => now()->toDateString(),
+                'confidence' => 'high',
+                'message' => 'This item has no stock left.',
             ];
         }
 
         if ($consumption['issuance_events'] === 0 || $consumption['days_with_activity'] === 0) {
             return [
-                'status'                 => 'no_data',
-                'status_label'           => 'No records yet',
+                'status' => 'no_data',
+                'status_label' => 'No records yet',
                 'daily_consumption_rate' => null,
-                'weekly_consumption_rate'=> null,
-                'estimated_days_left'    => null,
-                'projected_stockout_date'=> null,
-                'confidence'             => 'low',
-                'message'                => 'This item has not been issued recently, so we cannot estimate how long stock will last.',
+                'weekly_consumption_rate' => null,
+                'estimated_days_left' => null,
+                'projected_stockout_date' => null,
+                'confidence' => 'low',
+                'message' => 'This item has not been issued recently, so we cannot estimate how long stock will last.',
             ];
         }
 
         if ($consumption['net_consumption'] === 0) {
             return [
-                'status'                 => 'stable',
-                'status_label'           => 'Enough stock for now',
+                'status' => 'stable',
+                'status_label' => 'Enough stock for now',
                 'daily_consumption_rate' => 0,
-                'weekly_consumption_rate'=> 0,
-                'estimated_days_left'    => null,
-                'projected_stockout_date'=> null,
-                'confidence'             => $this->confidenceLevel($consumption),
-                'message'                => 'Very little has been taken out lately. Stock should last a long time.',
+                'weekly_consumption_rate' => 0,
+                'estimated_days_left' => null,
+                'projected_stockout_date' => null,
+                'confidence' => $this->confidenceLevel($consumption),
+                'message' => 'Very little has been taken out lately. Stock should last a long time.',
             ];
         }
 
@@ -196,14 +196,14 @@ class PredictiveInventoryService
         }
 
         return [
-            'status'                  => $status,
-            'status_label'            => $statusLabel,
-            'daily_consumption_rate'  => round($dailyRate, 2),
+            'status' => $status,
+            'status_label' => $statusLabel,
+            'daily_consumption_rate' => round($dailyRate, 2),
             'weekly_consumption_rate' => round($weeklyRate, 2),
-            'estimated_days_left'     => $daysLeft,
+            'estimated_days_left' => $daysLeft,
             'projected_stockout_date' => $stockoutDate,
-            'confidence'              => $this->confidenceLevel($consumption),
-            'message'                 => $message,
+            'confidence' => $this->confidenceLevel($consumption),
+            'message' => $message,
         ];
     }
 

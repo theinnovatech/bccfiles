@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Employee extends Model
 {
     use SoftDeletes;
+
     protected $fillable = ['employee_number', 'name', 'department_id', 'position', 'contact_email', 'role', 'is_active', 'user_id'];
 
     protected function casts(): array

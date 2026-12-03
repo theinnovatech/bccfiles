@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ActivityLog extends Model
 {
     use SoftDeletes;
+
     protected $fillable = [
         'user_id',
         'action',
