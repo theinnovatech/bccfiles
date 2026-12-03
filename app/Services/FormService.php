@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\ReturnCondition;
 use App\Models\EquipmentCase;
 use App\Models\Issuance;
 use App\Models\OfficeFormDocument;
@@ -55,7 +54,9 @@ class FormService
 
     // Certification wording as printed on the supplied IIRUP.
     public const IIRUP_REQUEST_TEXT = 'I HEREBY request inspection and disposition, pursuant to Section 79 of P.D. No. 1445, of the property enumerated above.';
+
     public const IIRUP_INSPECTED_TEXT = 'I CERTIFY that I have inspected each and every article enumerated in this report, and that the disposition made thereof was, in my judgement, the best for the public interest.';
+
     public const IIRUP_WITNESS_TEXT = 'I CERTIFY that I have witnessed the disposition of the Articles enumerated on this report this ____ day of _____________, _____.';
 
     // ------------------------------------------------------------------ issued copies
@@ -384,7 +385,7 @@ class FormService
 
     private function rivXlsx(array $f): XlsxWriter
     {
-        $x = new XlsxWriter();
+        $x = new XlsxWriter;
         $s = $x->addSheet('Local RIV');
         $x->setColumnWidths($s, [8, 10, 52, 14, 14]);
 
@@ -432,7 +433,7 @@ class FormService
 
     private function icsXlsx(array $f): XlsxWriter
     {
-        $x = new XlsxWriter();
+        $x = new XlsxWriter;
         $s = $x->addSheet('ICS');
         $x->setColumnWidths($s, [7, 9, 13, 13, 40, 18, 14]);
 
@@ -494,7 +495,7 @@ class FormService
 
     private function iirupXlsx(array $f): XlsxWriter
     {
-        $x = new XlsxWriter();
+        $x = new XlsxWriter;
         $s = $x->addSheet('IIRUP');
         $x->setColumnWidths($s, [11, 24, 18, 7, 12, 12, 14, 12, 20, 7, 9, 11, 13, 7, 12, 11, 12]);
         $x->setLandscape($s);

@@ -209,6 +209,7 @@ class DatabaseBackupService
 
                 if ($rows->isEmpty()) {
                     fwrite($handle, "\n");
+
                     continue;
                 }
 

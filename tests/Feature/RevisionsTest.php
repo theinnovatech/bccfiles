@@ -6,14 +6,17 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\Equipment;
 use App\Models\EquipmentCategory;
-use App\Models\EquipmentSerialNumber;
+use App\Models\InventoryPosting;
 use App\Models\Issuance;
 use App\Models\Item;
+use App\Models\ObimsNotification;
 use App\Models\Setting;
 use App\Models\StockMovement;
 use App\Models\StorageLocation;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\InventoryService;
+use App\Services\ReportService;
 use App\Support\StockStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -50,7 +53,7 @@ function makeItem(array $overrides = []): Item
 
 function receive(Item $item, int $qty): void
 {
-    app(\App\Services\InventoryService::class)->receiveStock($item, $qty, test()->admin, 'test receipt');
+    app(InventoryService::class)->receiveStock($item, $qty, test()->admin, 'test receipt');
 }
 
 function makeEquipment(int $qty = 2, array $serials = ['SN-A', 'SN-B'], array $overrides = []): Equipment
@@ -110,10 +113,10 @@ test('stock status boundaries: zero, exactly 50%, just above 50%', function () {
 test('low stock alert fires at exactly 50% and not above', function () {
     $item = makeItem(['current_stock' => 0]);
     receive($item, 11);
-    expect(\App\Models\ObimsNotification::query()->where('type', 'low_stock')->count())->toBe(0);
+    expect(ObimsNotification::query()->where('type', 'low_stock')->count())->toBe(0);
 
-    app(\App\Services\InventoryService::class)->issueStock($item->fresh(), 1, $this->admin, 'test');
-    expect(\App\Models\ObimsNotification::query()->where('type', 'low_stock')->count())->toBe(1);
+    app(InventoryService::class)->issueStock($item->fresh(), 1, $this->admin, 'test');
+    expect(ObimsNotification::query()->where('type', 'low_stock')->count())->toBe(1);
 });
 
 // ---------------------------------------------------------------- Revision 4
@@ -299,7 +302,7 @@ test('partial delivery posts only accepted quantity and cannot post twice', func
 
     expect($item->fresh()->current_stock)->toBe(5)
         ->and((int) StockMovement::where('item_id', $item->id)->where('transaction_type', 'IN')->sum('quantity'))->toBe(5)
-        ->and(\App\Models\InventoryPosting::count())->toBe(1);
+        ->and(InventoryPosting::count())->toBe(1);
 
     // Posted inspections can no longer be edited.
     $this->actingAs($this->admin)->putJson("/delivery-inspections/{$inspection['id']}", [
@@ -362,7 +365,7 @@ test('monthly consumption counts each issuance once for the department that rece
     ]);
     $legacy->details()->create(['item_id' => $item->id, 'quantity' => 3]);
 
-    $rows = app(\App\Services\ReportService::class)->monthlyConsumption()
+    $rows = app(ReportService::class)->monthlyConsumption()
         ->mapWithKeys(fn ($row) => [$row->department => (int) $row->total])
         ->all();
 
@@ -375,7 +378,7 @@ test('monthly consumption counts each issuance once for the department that rece
         ->and((int) StockMovement::where('transaction_type', 'OUT')->sum('quantity'))->toBe(22);
 
     // Other years are excluded.
-    expect(app(\App\Services\ReportService::class)->monthlyConsumption(now()->year - 1))->toBeEmpty();
+    expect(app(ReportService::class)->monthlyConsumption(now()->year - 1))->toBeEmpty();
 });
 
 // ---------------------------------------------------------------- Revision 10

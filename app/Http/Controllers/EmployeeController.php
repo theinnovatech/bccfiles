@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Http\Controllers\Controller;
 use App\Mail\EmployeeCredentialsMail;
 use App\Models\Employee;
 use App\Models\User;

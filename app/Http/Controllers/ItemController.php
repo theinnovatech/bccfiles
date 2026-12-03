@@ -4,20 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Enums\ItemStatus;
 use App\Enums\TransactionType;
-use App\Http\Controllers\Controller;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Services\ActivityLogService;
-use App\Services\LowStockAlertService;
 use App\Services\DocumentNumberService;
+use App\Services\LowStockAlertService;
 use App\Support\NumberScopes;
-use Illuminate\Validation\ValidationException;
 use App\Support\ReferenceNumberGenerator;
 use App\Support\StockStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ItemController extends Controller
 {

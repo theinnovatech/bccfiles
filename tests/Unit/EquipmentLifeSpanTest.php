@@ -1,9 +1,10 @@
 <?php
 
-uses(Tests\TestCase::class);
-
 use App\Models\Equipment;
 use Carbon\Carbon;
+use Tests\TestCase;
+
+uses(TestCase::class);
 
 function equipmentWithSpan(string $acquired, int $years): Equipment
 {

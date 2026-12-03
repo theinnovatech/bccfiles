@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\ActivityLogService;
+use App\Services\LowStockAlertService;
 use App\Services\PagePermissionService;
+use App\Support\StockStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -172,8 +173,8 @@ class SettingController extends Controller
 
         if ($percentChanged ?? false) {
             // Threshold setting changed: recalculate every item's status and alert.
-            \App\Support\StockStatus::flushDefault();
-            app(\App\Services\LowStockAlertService::class)->scanAllActiveItems();
+            StockStatus::flushDefault();
+            app(LowStockAlertService::class)->scanAllActiveItems();
         }
 
         $this->activityLogService->log($request->user(), 'Updated', 'Settings', 'Updated system settings');

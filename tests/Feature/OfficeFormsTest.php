@@ -15,6 +15,7 @@ use App\Models\StorageLocation;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\FormService;
+use App\Services\InventoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /*
@@ -162,8 +163,8 @@ test('Local RIV: blank unit cost stays blank, zero prints zero, issuing assigns 
         'location_id' => $this->location->id, 'minimum_stock' => 1, 'reference_stock' => 20, 'current_stock' => 0,
         'status' => 'active', 'item_number' => 'ITEM-FREE', 'unit_cost' => 0,
     ]);
-    app(\App\Services\InventoryService::class)->receiveStock($paper, 10, $this->admin, 'receipt');
-    app(\App\Services\InventoryService::class)->receiveStock($free, 10, $this->admin, 'receipt');
+    app(InventoryService::class)->receiveStock($paper, 10, $this->admin, 'receipt');
+    app(InventoryService::class)->receiveStock($free, 10, $this->admin, 'receipt');
     $movementsBefore = StockMovement::count();
 
     $issuance = Issuance::findOrFail($this->actingAs($this->admin)->postJson('/issuances', [
@@ -241,7 +242,7 @@ test('long descriptions and many lines flow onto continuation pages', function (
         'item_name' => "Supply item {$n} ".str_repeat('with a very long description ', 4), 'category_id' => $this->category->id,
         'unit_id' => $this->unit->id, 'location_id' => $this->location->id, 'minimum_stock' => 1, 'reference_stock' => 20,
         'current_stock' => 0, 'status' => 'active', 'item_number' => "ITEM-L{$n}", 'unit_cost' => 12.5,
-    ]), fn ($item) => app(\App\Services\InventoryService::class)->receiveStock($item, 5, $this->admin, 'receipt')));
+    ]), fn ($item) => app(InventoryService::class)->receiveStock($item, 5, $this->admin, 'receipt')));
 
     $issuance = Issuance::findOrFail($this->actingAs($this->admin)->postJson('/issuances', [
         'issuance_type' => 'items', 'received_by' => $this->employee->id,

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TransactionType;
-use App\Http\Controllers\Controller;
 use App\Models\Equipment;
 use App\Models\Issuance;
 use App\Models\Item;

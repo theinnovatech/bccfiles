@@ -14,6 +14,7 @@ class EquipmentCase extends Model
     use SoftDeletes;
 
     public const ORIGIN_STOCK = 'stock';
+
     public const ORIGIN_RETURN = 'return';
 
     protected $fillable = [

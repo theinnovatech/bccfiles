@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Models\Department;
 use App\Models\DeliveryInspection;
+use App\Models\Department;
 use App\Models\Equipment;
 use App\Models\Item;
+use App\Models\Setting;
 use App\Services\EquipmentStatusService;
 use App\Services\FormService;
 use App\Services\ReportExportService;
@@ -86,9 +86,9 @@ class ReportController extends Controller
                 // Stock Card agency line and Property Card header (Settings > Forms).
                 'agency' => $this->forms->setting('form_agency')
                     ?? $this->forms->setting('form_entity_name')
-                    ?? \App\Models\Setting::getValue('organization_name'),
+                    ?? Setting::getValue('organization_name'),
                 'entity_name' => $this->forms->setting('form_entity_name')
-                    ?? \App\Models\Setting::getValue('organization_name'),
+                    ?? Setting::getValue('organization_name'),
                 'fund_cluster' => $this->forms->setting('form_fund_cluster'),
             ],
         ]);

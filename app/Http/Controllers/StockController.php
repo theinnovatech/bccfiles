@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AdjustmentReason;
-use App\Http\Controllers\Controller;
 use App\Models\Item;
+use App\Models\StockMovement;
+use App\Services\ActivityLogService;
 use App\Services\InventoryService;
+use App\Services\LowStockAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,8 +39,8 @@ class StockController extends Controller
             $fresh = $item->fresh();
             $previous = $fresh->reference_stock;
             $fresh->update(['reference_stock' => max(1, (int) $fresh->current_stock)]);
-            app(\App\Services\LowStockAlertService::class)->evaluateItem($fresh);
-            app(\App\Services\ActivityLogService::class)->log(
+            app(LowStockAlertService::class)->evaluateItem($fresh);
+            app(ActivityLogService::class)->log(
                 $request->user(),
                 'Updated',
                 'Items',
@@ -90,7 +92,7 @@ class StockController extends Controller
 
     public function movements(Request $request): JsonResponse
     {
-        $query = \App\Models\StockMovement::query()
+        $query = StockMovement::query()
             ->with(['item', 'performer'])
             ->orderByDesc('created_at');
 

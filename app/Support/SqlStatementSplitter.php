@@ -32,6 +32,7 @@ class SqlStatementSplitter
                     }
                     $delimiter = $match[1];
                     $i += strlen($match[0]);
+
                     continue;
                 }
             }
@@ -45,6 +46,7 @@ class SqlStatementSplitter
                 $i = $end === false ? $length : $end + 1;
                 $atLineStart = true;
                 $buffer .= "\n";
+
                 continue;
             }
 
@@ -57,6 +59,7 @@ class SqlStatementSplitter
                 }
                 $i = $end;
                 $atLineStart = false;
+
                 continue;
             }
 
@@ -69,11 +72,13 @@ class SqlStatementSplitter
                     $c = $sql[$i];
                     if ($c === '\\' && $quote !== '`') {
                         $i += 2;
+
                         continue;
                     }
                     if ($c === $quote) {
                         if ($i + 1 < $length && $sql[$i + 1] === $quote) {
                             $i += 2;
+
                             continue;
                         }
                         $i++;
@@ -83,6 +88,7 @@ class SqlStatementSplitter
                 }
                 $buffer .= substr($sql, $start, $i - $start);
                 $atLineStart = false;
+
                 continue;
             }
 
@@ -94,6 +100,7 @@ class SqlStatementSplitter
                 $buffer = '';
                 $i += strlen($delimiter);
                 $atLineStart = false;
+
                 continue;
             }
 

@@ -27,6 +27,7 @@ use Throwable;
 class DatabaseRestoreService
 {
     public const LOCK_FILE = 'framework/obims-restore.lock';
+
     public const LOG_FILE = 'backups/restore-log.json';
 
     /** Session / cache / queue tables are left as they are (keeps the admin signed in). */

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Category extends Model
 {
     use SoftDeletes;
+
     protected $fillable = ['name', 'description', 'is_active'];
 
     protected function casts(): array

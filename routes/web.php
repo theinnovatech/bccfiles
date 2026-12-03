@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AdminSetupController;
-use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CategoryController;
@@ -10,20 +9,22 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeletedDataController;
 use App\Http\Controllers\DeliveryInspectionController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DocumentNumberController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\EmployeeDirectoryController;
-use App\Http\Controllers\EquipmentDashboardController;
-use App\Http\Controllers\FormController;
 use App\Http\Controllers\EquipmentCategoryController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\EquipmentDashboardController;
+use App\Http\Controllers\FormController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\IssuanceController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ItemReturnController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\PersonLookupController;
-use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\PredictiveInventoryController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScanIssueController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\StorageLocationController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
+use App\Support\StockStatus;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -135,14 +137,14 @@ Route::middleware('auth')->group(function () {
 
     // Feedback item 5: the default low-stock percentage used for items without their own.
     Route::get('/stock-rule', fn () => response()->json([
-        'default_percent' => \App\Support\StockStatus::defaultPercent(),
+        'default_percent' => StockStatus::defaultPercent(),
     ]));
 
     // Feedback item 4: organization-defined document numbering.
-    Route::get('/document-numbering', [\App\Http\Controllers\DocumentNumberController::class, 'index']);
+    Route::get('/document-numbering', [DocumentNumberController::class, 'index']);
     Route::middleware('role:admin')->group(function () {
-        Route::post('/document-numbering/preview', [\App\Http\Controllers\DocumentNumberController::class, 'preview']);
-        Route::put('/document-numbering/{type}', [\App\Http\Controllers\DocumentNumberController::class, 'update']);
+        Route::post('/document-numbering/preview', [DocumentNumberController::class, 'preview']);
+        Route::put('/document-numbering/{type}', [DocumentNumberController::class, 'update']);
     });
     Route::put('/equipments/{equipment}/units/{unit}', [EquipmentController::class, 'updateUnit'])
         ->whereNumber('equipment')

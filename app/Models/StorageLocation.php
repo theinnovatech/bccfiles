@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class StorageLocation extends Model
 {
     use SoftDeletes;
+
     protected $fillable = ['name', 'code', 'description', 'is_active'];
 
     protected function casts(): array

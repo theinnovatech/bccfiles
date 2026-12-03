@@ -3,13 +3,17 @@
 namespace App\Console\Commands;
 
 use App\Enums\UserRole;
+use App\Models\Category;
 use App\Models\Equipment;
 use App\Models\EquipmentCase;
+use App\Models\EquipmentCategory;
 use App\Models\EquipmentSerialNumber;
 use App\Models\Issuance;
 use App\Models\IssuanceDetail;
 use App\Models\Item;
 use App\Models\ItemReturn;
+use App\Models\StorageLocation;
+use App\Models\Unit;
 use App\Models\User;
 use App\Support\SampleDataClient;
 use Illuminate\Console\Command;
@@ -139,9 +143,9 @@ class LoadSampleData extends Command
 
     private function supplies(): void
     {
-        $category = fn (string $name) => \App\Models\Category::query()->where('name', $name)->value('id');
-        $unit = fn (string $name) => \App\Models\Unit::query()->where('name', $name)->value('id');
-        $location = fn (string $code) => \App\Models\StorageLocation::query()->where('code', $code)->value('id');
+        $category = fn (string $name) => Category::query()->where('name', $name)->value('id');
+        $unit = fn (string $name) => Unit::query()->where('name', $name)->value('id');
+        $location = fn (string $code) => StorageLocation::query()->where('code', $code)->value('id');
 
         $rows = [
             // key, name, category, unit, location, reference, percent, opening receipt, stock no. (null = automatic)
@@ -235,7 +239,7 @@ class LoadSampleData extends Command
 
     private function equipmentRecords(): void
     {
-        $category = fn (string $name) => \App\Models\EquipmentCategory::query()->where('name', $name)->value('id');
+        $category = fn (string $name) => EquipmentCategory::query()->where('name', $name)->value('id');
 
         $rows = [
             // key, name, brand, model, type, category, serials, class, cost, life, numbers
