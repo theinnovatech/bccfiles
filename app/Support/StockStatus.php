@@ -9,7 +9,8 @@ use Illuminate\Support\Once;
 /**
  * Single source of truth for supply stock status (Revision 3, feedback item 5).
  *
- *   Low-stock threshold = reference stock quantity x (configured percentage / 100)
+ *   Low-stock threshold = reference stock quantity x (configured percentage / 100),
+ *                         rounded DOWN to a whole number (651 x 50% = 325.5 -> 325)
  *
  *   remaining = 0                              -> Out of Stock
  *   0 < remaining <= threshold                 -> Low Stock
@@ -19,6 +20,8 @@ use Illuminate\Support\Once;
  * changes it. The percentage is the item's own setting or, when blank, the default under
  * Settings > Inventory (50% unless changed). Comparisons are done in integers
  * (remaining x 10000 <= reference x percent x 100), so "exactly at the threshold" is always Low.
+ * Because stock is a whole number, "remaining <= 325.5" and "remaining <= 325" are the same test:
+ * rounding the threshold down changes what is shown, never which items are Low or Out.
  *
  * Legacy items without a reference stock keep the previous rule (remaining <= minimum stock)
  * and are flagged "reference stock not configured"; no reference is invented for them.
@@ -64,7 +67,7 @@ class StockStatus
     }
 
     /**
-     * Threshold quantity (may be fractional, e.g. 15 x 50% = 7.5).
+     * Threshold quantity as a whole number, rounded down (e.g. 15 x 50% = 7.5 -> 7).
      */
     public static function threshold(?int $referenceStock, ?int $minimumStock, ?float $percent = null): float
     {
@@ -72,7 +75,15 @@ class StockStatus
             return (float) max(1, (int) $minimumStock);
         }
 
-        return round($referenceStock * self::effectivePercent($percent) / 100, 2);
+        return (float) intdiv($referenceStock * self::basisPoints($percent), 10000);
+    }
+
+    /**
+     * The effective percentage in hundredths of a percent (50% = 5000), so all maths stays in integers.
+     */
+    private static function basisPoints(?float $percent): int
+    {
+        return (int) round(self::effectivePercent($percent) * 100);
     }
 
     public static function classify(int $available, ?int $referenceStock, ?int $minimumStock, ?float $percent = null): string
@@ -85,9 +96,7 @@ class StockStatus
             return $available <= max(1, (int) $minimumStock) ? self::LOW : self::IN;
         }
 
-        $basisPoints = (int) round(self::effectivePercent($percent) * 100);
-
-        return $available * 10000 <= $referenceStock * $basisPoints ? self::LOW : self::IN;
+        return $available * 10000 <= $referenceStock * self::basisPoints($percent) ? self::LOW : self::IN;
     }
 
     public static function label(string $status): string
