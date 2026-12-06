@@ -156,7 +156,7 @@ class LowStockAlertService
         $code = $item->barcode ?: $item->item_number;
         $codeLabel = $code ? " ({$code})" : '';
         $basis = $item->reference_stock
-            ? sprintf('reference %s × %s%% = threshold %s', number_format($item->reference_stock), rtrim(rtrim(number_format((float) $percent, 2), '0'), '.'), rtrim(rtrim(number_format($threshold, 2), '0'), '.'))
+            ? $this->thresholdBasis((int) $item->reference_stock, (float) $percent, $threshold)
             : sprintf('reference stock not configured; minimum %s', number_format((int) $item->minimum_stock));
 
         if ($type === 'out_of_stock') {
@@ -185,6 +185,21 @@ class LowStockAlertService
         foreach ($this->staffRecipients() as $user) {
             $this->notificationService->send($user, $type, $title, $message, $data);
         }
+    }
+
+    /**
+     * Wording for the alert: the exact product, and the whole-number threshold it is rounded down to.
+     */
+    private function thresholdBasis(int $reference, float $percent, float $threshold): string
+    {
+        $trim = fn (float $number): string => rtrim(rtrim(number_format($number, 2), '0'), '.');
+        $exact = round($reference * $percent / 100, 2);
+
+        if (abs($exact - $threshold) < 0.005) {
+            return sprintf('reference %s × %s%% = threshold %s', number_format($reference), $trim($percent), $trim($threshold));
+        }
+
+        return sprintf('reference %s × %s%% = %s, rounded down to threshold %s', number_format($reference), $trim($percent), $trim($exact), $trim($threshold));
     }
 
     /**

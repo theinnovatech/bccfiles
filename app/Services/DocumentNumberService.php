@@ -234,16 +234,17 @@ class DocumentNumberService
 
     /**
      * Atomically create the counter row at 1, or add 1 to it. MySQL/MariaDB (production) use
-     * ON DUPLICATE KEY UPDATE; SQLite (the test database) and PostgreSQL use the equivalent
-     * ON CONFLICT clause on the same unique (document_type, period_key) key.
+     * ON DUPLICATE KEY UPDATE; last_value is a reserved word in MySQL 8, so it is quoted.
+     * SQLite (the test database) and PostgreSQL use the equivalent ON CONFLICT clause on the
+     * same unique (document_type, period_key) key.
      */
     private function incrementSequence(string $type, string $period): void
     {
         if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement(
-                'INSERT INTO document_number_sequences (document_type, period_key, last_value, created_at, updated_at) '
+                'INSERT INTO document_number_sequences (document_type, period_key, `last_value`, created_at, updated_at) '
                 .'VALUES (?, ?, 1, NOW(), NOW()) '
-                .'ON DUPLICATE KEY UPDATE last_value = last_value + 1, updated_at = NOW()',
+                .'ON DUPLICATE KEY UPDATE `last_value` = `last_value` + 1, updated_at = NOW()',
                 [$type, $period]
             );
 

@@ -3,7 +3,7 @@ import api from '../services/api';
 
 /**
  * Percentage stock monitoring (mirrors App\Support\StockStatus on the server):
- *   threshold = reference stock x (percent / 100)
+ *   threshold = reference stock x (percent / 100), rounded down to a whole number
  *   remaining = 0               -> Out of Stock
  *   0 < remaining <= threshold  -> Low Stock
  *   remaining > threshold       -> In Stock
@@ -42,7 +42,10 @@ export function thresholdFor(reference, itemPercent) {
         return null;
     }
 
-    return Math.round(ref * effectivePercent(itemPercent)) / 100;
+    // Integer maths, same as the server: 651 x 50% = 325.5 -> 325.
+    const basisPoints = Math.round(effectivePercent(itemPercent) * 100);
+
+    return Math.floor((ref * basisPoints) / 10000);
 }
 
 export function classifyStock(remaining, reference, itemPercent) {
@@ -73,6 +76,7 @@ export function formatQty(value) {
 
 /**
  * "Threshold = 1,000 x 50% = 500. In Stock above 500; Low Stock from 1 to 500; Out of Stock at 0."
+ * When the product has a fraction the explanation says it is rounded down (651 x 50% = 325.5, rounded down to 325).
  */
 export function thresholdExplanation(reference, itemPercent) {
     const threshold = thresholdFor(reference, itemPercent);
@@ -80,8 +84,9 @@ export function thresholdExplanation(reference, itemPercent) {
         return 'Enter the reference stock to see the low-stock threshold.';
     }
     const percent = effectivePercent(itemPercent);
-    const lowTop = Math.floor(threshold);
-    const lowRange = lowTop >= 1 ? `Low Stock from 1 to ${formatQty(lowTop)}` : 'never Low Stock (threshold below 1)';
+    const exact = Math.round(Number(reference) * percent) / 100;
+    const rounded = exact === threshold ? '' : `, rounded down to ${formatQty(threshold)}`;
+    const lowRange = threshold >= 1 ? `Low Stock from 1 to ${formatQty(threshold)}` : 'never Low Stock (threshold below 1)';
 
-    return `Threshold = ${formatQty(reference)} × ${formatQty(percent)}% = ${formatQty(threshold)}. In Stock above ${formatQty(threshold)}; ${lowRange}; Out of Stock at 0.`;
+    return `Threshold = ${formatQty(reference)} × ${formatQty(percent)}% = ${formatQty(exact)}${rounded}. In Stock above ${formatQty(threshold)}; ${lowRange}; Out of Stock at 0.`;
 }
