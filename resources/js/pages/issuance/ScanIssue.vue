@@ -93,11 +93,12 @@
                                 :min="1"
                                 :max="maxQuantity"
                                 :disabled="quantityLocked"
+                                :suffix="itemUnitSuffix"
                                 class="w-full"
                                 inputClass="w-full"
                             />
                             <p class="mt-1 text-xs text-[#4a6490]">
-                                {{ quantityLocked ? 'One unit per scanned serial number.' : `Up to ${maxQuantity} available.` }}
+                                {{ quantityLocked ? 'One unit per scanned serial number.' : `Up to ${maxQuantity}${itemUnitSuffix ?? ''} available.` }}
                             </p>
                         </div>
                         <div>
@@ -160,7 +161,7 @@
 
         <Dialog v-model:visible="confirmVisible" modal header="Confirm issuance" :style="{ width: '480px' }" :closable="!submitting">
             <div class="space-y-2 pt-2 text-sm text-[#00164d]">
-                <p><span class="text-[#4a6490]">Issue:</span> <strong>{{ review.quantity }} × {{ title }}</strong></p>
+                <p><span class="text-[#4a6490]">Issue:</span> <strong>{{ review.quantity }}{{ itemUnitSuffix }} × {{ title }}</strong></p>
                 <p v-if="selectedSerialLabel"><span class="text-[#4a6490]">Serial No.:</span> {{ selectedSerialLabel }}</p>
                 <p v-if="result?.type === 'equipment'"><span class="text-[#4a6490]">Property No.:</span> {{ review.property_number }}</p>
                 <p><span class="text-[#4a6490]">Received by:</span> {{ recipient?.employee?.name }} ({{ recipient?.employee?.unit }})</p>
@@ -249,6 +250,8 @@ const detailRows = computed(() => {
 const needsSerialChoice = computed(
     () => result.value?.type === 'equipment' && !result.value.serial && (result.value.equipment?.in_stock_serials?.length ?? 0) > 0,
 );
+// The unit recorded when the item was registered (piece, box, ream...), shown beside the quantity.
+const itemUnitSuffix = computed(() => (result.value?.type === 'item' && result.value.item.unit ? ` ${result.value.item.unit}` : undefined));
 const quantityLocked = computed(() => result.value?.type === 'equipment' && (Boolean(result.value.serial) || needsSerialChoice.value));
 const maxQuantity = computed(() => {
     if (!result.value) return 1;
