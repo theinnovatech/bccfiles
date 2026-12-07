@@ -363,6 +363,7 @@
                                         v-model="line.quantity"
                                         :min="1"
                                         placeholder="Qty"
+                                        :suffix="lineUnitSuffix(line)"
                                         class="issuance-line-control min-w-0 w-full"
                                         inputClass="w-full"
                                         @update:model-value="
@@ -1205,6 +1206,16 @@ function onItemSelected(line, itemId) {
     line.date_source = item?.last_received_on ? "receipt" : "";
 }
 
+// The unit recorded when the item was registered (piece, box, ream...), shown beside the quantity.
+function lineUnitSuffix(line) {
+    if (form.issuance_type !== "items") {
+        return undefined;
+    }
+    const unit = items.value.find((row) => row.id === line.item_id)?.unit;
+
+    return unit ? ` ${unit}` : undefined;
+}
+
 function lineSelected(line) {
     return Boolean(form.issuance_type === "items" ? line.item_id : line.equipment_id);
 }
@@ -1920,6 +1931,7 @@ async function loadLookups() {
             id: item.id,
             inventory_number: item.inventory_number || "",
             last_received_on: item.last_received_on || "",
+            unit: item.unit?.abbreviation || item.unit?.name || "",
             label: `${item.item_name}${item.barcode || item.item_number ? ` (${item.barcode || item.item_number})` : ""} · Stock: ${item.current_stock ?? 0}`,
         }));
         equipments.value = (equipmentRes.data ?? []).map((equipment) => {
